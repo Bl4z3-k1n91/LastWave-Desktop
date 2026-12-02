@@ -1,0 +1,40 @@
+name: LastWave PR 205 Windows build
+
+on:
+  push:
+    branches:
+      - build/windows-pr205-fd76056
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd76056c0fe2dabd51c1aed817f37bbe2308c3cd
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+
+      - name: Build portable Windows release
+        shell: pwsh
+        run: |
+          git rev-parse HEAD
+          dart tool/obfuscate_secrets.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter build windows --release --no-pub
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastWave-Windows-fd76056
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 7
