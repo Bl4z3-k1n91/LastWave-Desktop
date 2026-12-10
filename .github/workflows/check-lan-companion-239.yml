@@ -1,0 +1,28 @@
+name: Validate Desktop LAN companion PR #239
+
+on:
+  push:
+    branches: [build/check-lan-companion-239]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows frontend and Rust tests
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c445643485d176c4aa42f79ae34cdac2be11feda
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run build
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --lib --locked
